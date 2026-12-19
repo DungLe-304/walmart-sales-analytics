@@ -1,0 +1,13 @@
+name: walmart_sales
+version: "1.0.0"
+profile: walmart_sales
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  walmart_sales:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

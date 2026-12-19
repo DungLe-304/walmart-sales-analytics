@@ -1,0 +1,50 @@
+# Local pipeline: Postgres (warehouse and Airflow metadata) and Airflow with dbt.
+# For local use only: the passwords are placeholders and the Airflow UI has no login.
+name: walmart-sales
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: walmart
+      POSTGRES_PASSWORD: walmart
+      POSTGRES_DB: walmart
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "walmart", "-d", "airflow"]
+      interval: 5s
+      retries: 10
+
+  airflow:
+    build: ./airflow
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://walmart:walmart@postgres/airflow
+      AIRFLOW_CONN_WAREHOUSE: postgresql://walmart:walmart@postgres/walmart
+      DBT_HOST: postgres
+      DBT_USER: walmart
+      DBT_PASSWORD: walmart
+      DBT_DBNAME: walmart
+      DBT_PROJECT_DIR: /opt/project/dbt
+      DBT_PROFILES_DIR: /opt/project/dbt
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./dbt:/opt/project/dbt:ro
+      - ./WalmartSalesData.csv:/opt/project/WalmartSalesData.csv:ro
+      - ./walmart_dashboard.html:/opt/project/walmart_dashboard.html
+
+volumes:
+  postgres-data:

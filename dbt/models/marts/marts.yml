@@ -1,0 +1,41 @@
+models:
+  - name: fct_sales
+    description: One row per invoice with calendar and time-of-day fields. The dashboard reads this table.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: time_of_day
+        description: Morning is before 12:00, Afternoon is 12:00 to 16:59, Evening is 17:00 onward.
+  - name: sales_by_branch
+    columns:
+      - name: branch
+        data_tests: [unique, not_null]
+  - name: sales_by_product_line
+    columns:
+      - name: product_line
+        data_tests: [unique, not_null]
+  - name: sales_by_time_of_day
+    columns:
+      - name: time_of_day
+        data_tests: [unique, not_null]
+  - name: sales_by_day
+    columns:
+      - name: day_name
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: time_of_day_boundaries
+    model: fct_sales
+    given:
+      - input: ref('stg_sales')
+        rows:
+          - {invoice_id: a, sale_time: "11:59:59"}
+          - {invoice_id: b, sale_time: "12:00:00"}
+          - {invoice_id: c, sale_time: "16:59:59"}
+          - {invoice_id: d, sale_time: "17:00:00"}
+    expect:
+      rows:
+        - {invoice_id: a, time_of_day: Morning}
+        - {invoice_id: b, time_of_day: Afternoon}
+        - {invoice_id: c, time_of_day: Afternoon}
+        - {invoice_id: d, time_of_day: Evening}
