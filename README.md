@@ -1,6 +1,6 @@
-# 🛒 Walmart Sales Data Analysis
+# 🛒 Supermarket Sales Analytics Dashboard
 
-An end-to-end exploratory data analysis (EDA) project on Walmart transactional sales data from three branches across Yangon, Mandalay, and Naypyitaw (Jan–Mar 2019). A dbt pipeline, orchestrated by Airflow and run in Docker, models and tests the data and feeds an interactive HTML dashboard.
+An end-to-end exploratory data analysis (EDA) project on sales transactions from three branches of a supermarket chain in Myanmar: Yangon, Mandalay, and Naypyitaw (Jan–Mar 2019). A dbt pipeline, orchestrated by Airflow and run in Docker, models and tests the data and feeds an interactive HTML dashboard.
 
 🔗 **[Live Dashboard →](https://DungLe-304.github.io/walmart-sales-analytics/walmart_dashboard.html)**
 
@@ -48,7 +48,7 @@ The Airflow DAG `walmart_sales` runs four tasks in order:
 
 If a dbt test fails, the run stops before the dashboard changes. There are 21 data tests, including one that price × quantity, tax and total agree on every invoice, and a unit test for the time-of-day cut-offs.
 
-**Time of day** is defined once, in `fct_sales`: Morning before 12:00, Afternoon 12:00–16:59, Evening from 17:00. The original `SQL_queries.sql` ends Afternoon at 16:00, so its time-of-day counts differ.
+**Time of day** is defined once, in `fct_sales`: Morning before 12:00, Afternoon 12:00–16:59, Evening from 17:00.
 
 ---
 
@@ -77,7 +77,6 @@ walmart-sales-analytics/
 ├── dbt/                       # Staging and mart models, tests
 ├── postgres/init.sql          # Creates Airflow's metadata database
 ├── WalmartSalesData.csv       # Raw dataset (1,000 rows)
-├── SQL_queries.sql            # Original MySQL queries for EDA
 ├── walmart_dashboard.html     # Interactive analytics dashboard
 └── README.md
 ```
@@ -92,7 +91,6 @@ walmart-sales-analytics/
 | **Airflow** | Pipeline orchestration |
 | **Docker Compose** | Local environment |
 | **PostgreSQL** | Warehouse |
-| **MySQL** | Original exploratory queries |
 | **HTML / CSS / JavaScript** | Interactive dashboard (no frameworks) |
 | **Chart.js** | Data visualization (7 chart types) |
 
@@ -113,20 +111,22 @@ walmart-sales-analytics/
 
 The setup is for local use only: the Airflow page has no login and the passwords are placeholders.
 
-**Run the original SQL queries:**
-1. Import `WalmartSalesData.csv` into MySQL
-2. Run the schema setup at the top of `SQL_queries.sql`
-3. Execute individual queries to reproduce the analysis
-
 ---
 
 ## 📁 Dataset
 
-- **Source:** [Kaggle — Walmart Sales Forecasting](https://www.kaggle.com/c/walmart-recruiting-store-sales-forecasting)
+- **Source:** Supermarket Sales, available as a [public copy on Kaggle](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales). The original upload (`aungpyaeap/supermarket-sales`) is no longer public.
+- **About the name:** the tutorial this project started from labels the data as Walmart's. It is not Walmart data. The repository and file names keep "walmart" so existing links still work.
 - **Period:** January 2019 – March 2019
 - **Records:** 1,000 transactions
 - **Branches:** Branch A (Yangon), Branch B (Mandalay), Branch C (Naypyitaw)
 - **Features:** Invoice ID, Branch, City, Customer Type, Gender, Product Line, Unit Price, Quantity, Tax, Total, Date, Time, Payment Method, COGS, Gross Income, Rating
+
+---
+
+## 🙏 Acknowledgements
+
+This project started from [Princekrampah's WalmartSalesAnalysis](https://github.com/Princekrampah/WalmartSalesAnalysis) tutorial, which provided the CSV file, the analysis questions and the first SQL queries. The dashboard and the dbt, Airflow and Docker pipeline were added here.
 
 ---
 
